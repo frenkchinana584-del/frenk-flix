@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CINE FLIX PLAYER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#090812;color:white;font-family:Arial}
+.player{max-width:900px;margin:25px auto}
+h2{color:#c084fc}
+video{width:100%;background:#000;border-radius:12px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+button,select{background:#9333ea;color:white;border:0;padding:12px;border-radius:8px}
+select{background:#211b2c}
+.status{color:#bbb;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="player">
+<h2 id="title">CINE FLIX PLAYER</h2>
+<video id="video" controls playsinline></video>
+<div class="controls">
+<button onclick="reproduzir()">REPRODUZIR</button>
+<button onclick="pausar()">PAUSAR</button>
+<button onclick="abrirVLC()">ABRIR NO VLC</button>
+<button onclick="telaCheia()">ECRÃ COMPLETO</button>
+<select id="quality" onchange="mudarQualidade()">
+<option value="-1">Qualidade automática</option>
+</select>
+</div>
+<p id="status" class="status">Aguardando fonte de vídeo autorizada.</p>
+</div>
+
+<script src="/node_modules/hls.js/dist/hls.min.js"></script>
+<script>
+const video=document.getElementById('video');
+const status=document.getElementById('status');
+const quality=document.getElementById('quality');
+const params=new URLSearchParams(location.search);
+const src=params.get('src');
+const downloadUrl=params.get('downloadUrl');
+const title=params.get('title');
+let hls=null;
+
+if(title) document.getElementById('title').textContent=title;
+
+function informar(msg){status.textContent=msg;}
+
+function carregarFonte(valor){
+ if(!valor){
+  informar('Nenhuma fonte de vídeo foi selecionada.');
+  return;
+ }
+ let url;
+ try{url=new URL(valor,location.href);}
+ catch(e){informar('Endereço de vídeo inválido.');return;}
+
+ if(!['http:','https:'].includes(url.protocol)){
+  informar('Protocolo de vídeo não suportado.');
+  return;
+ }
+
+ const hlsSource=/\.m3u8$/i.test(url.pathname);
+
+ if(hlsSource && window.Hls && Hls.isSupported()){
+  hls=new Hls();
+  hls.loadSource(url.href);
+  hls.attachMedia(video);
+
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+   informar('Vídeo HLS carregado.');
+   quality.innerHTML='<option value="-1">Qualidade automática</option>';
+   hls.levels.forEach((level,index)=>{
+    const option=document.createElement('option');
+    option.value=index;
+    option.textContent=level.height
+      ? level.height+'p'
+      : 'Qualidade '+(index+1);
+    quality.appendChild(option);
+   });
+  });
+
+  hls.on(Hls.Events.ERROR,(event,data)=>{
+   if(data.fatal) informar('Não foi possível reproduzir esta fonte HLS.');
+  });
+ }else if(hlsSource && video.canPlayType('application/vnd.apple.mpegurl')){
+  video.src=url.href;
+  informar('Fonte HLS carregada pelo navegador.');
+ }else{
+  video.src=url.href;
+  informar('Fonte carregada. Pronta para reprodução.');
+ }
+
+ video.onerror=()=>informar('Erro ao carregar o vídeo. Verifica o formato e o acesso à fonte.');
+}
+
+function mudarQualidade(){
+ if(hls) hls.currentLevel=Number(quality.value);
+}
+
+function reproduzir(){
+ if(!video.src && !hls){informar('Não existe uma fonte de vídeo carregada.');return;}
+ video.play().catch(()=>informar('Não foi possível iniciar a reprodução.'));
+}
+
+function pausar(){video.pause();}
+
+function telaCheia(){
+ if(video.requestFullscreen) video.requestFullscreen();
+}
+
+function abrirVLC(){
+ const fonte=video.currentSrc||video.src;
+ if(!fonte){informar('Nenhuma fonte disponível para o VLC.');return;}
+ const u=new URL(fonte);
+ const intent='intent://'+u.host+u.pathname+u.search+
+ '#Intent;scheme='+u.protocol.slice(0,-1)+
+ ';type=video/*;package=org.videolan.vlc;end';
+ location.href=intent;
+}
+
+if(src) carregarFonte(src);
+
+video.addEventListener('ended',()=>informar('Reprodução terminada.'));
+</script>
+</body>
+</html>
