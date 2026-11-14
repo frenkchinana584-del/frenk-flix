@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">VORFLIX</string>
+    <string name="title_activity_main">VORFLIX</string>
+    <string name="package_name">com.vorflix.app</string>
+    <string name="custom_url_scheme">com.vorflix.app</string>
+</resources>
