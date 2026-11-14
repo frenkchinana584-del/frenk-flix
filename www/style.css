@@ -1,0 +1,270 @@
+*{box-sizing:border-box}
+body{margin:0;background:#090812;color:#fff;font-family:Arial,sans-serif;padding-bottom:85px}
+button{font:inherit;cursor:pointer}
+.topbar{height:65px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;background:#0d0b18;position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:900;color:#fff;text-decoration:none;letter-spacing:1px}
+.logo span{color:#a855f7}
+.actions{display:flex;gap:12px}
+.actions button{background:none;border:0;color:white;font-size:25px}
+.hero{min-height:340px;padding:65px 7%;display:flex;align-items:center;background:linear-gradient(90deg,#090812 5%,#090812dd 45%,#09081233),linear-gradient(0deg,#090812,#09081222),url('https://image.tmdb.org/t/p/original/7q448EVOnuE3gVAx24krzO7SNXM.jpg') center/cover}
+.hero-content{max-width:520px}
+.tag{color:#c084fc;font-size:12px;font-weight:bold;letter-spacing:2px}
+.hero h1{font-size:clamp(32px,6vw,55px);margin:15px 0}
+.hero p{color:#ccc;line-height:1.6}
+.primary,.more{background:#9333ea;border:0;color:white;border-radius:7px;padding:13px 20px;font-weight:bold;margin-top:12px}
+.section{padding:25px 5%}
+.section h2{font-size:18px;letter-spacing:1px;margin-bottom:16px}
+.movie-list{display:flex;gap:14px;overflow-x:auto;padding:5px 2px 15px;scrollbar-width:thin}
+.card{flex:0 0 130px;cursor:pointer}
+.card img{width:130px;height:190px;object-fit:cover;border-radius:9px;background:#211b2c}
+.card h3{font-size:13px;line-height:1.4;margin:7px 0 3px}
+.card p{font-size:11px;color:#aaa;margin:0}
+.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:18px}
+.genres{display:flex;flex-wrap:wrap;gap:10px}
+.genres button{background:#211a30;color:#eee;border:1px solid #45305e;border-radius:20px;padding:10px 15px}
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;height:68px;background:#100d1b;border-top:1px solid #292236;display:flex;justify-content:space-around;z-index:5}
+.bottom-nav button{background:none;border:0;color:#aaa;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.bottom-nav small{font-size:10px}
+.bottom-nav .selected{color:#c084fc}
+.modal{position:fixed;inset:0;background:#000d;z-index:10;display:flex;justify-content:center;align-items:center;padding:15px}
+.modal[hidden]{display:none}
+.modal-box{position:relative;background:#171322;border-radius:14px;width:min(600px,100%);max-height:90vh;overflow:auto;padding:22px}
+.close{position:absolute;right:12px;top:12px;background:#30263c;color:white;border:0;border-radius:50%;width:35px;height:35px}
+.detail-poster{width:115px;border-radius:9px;float:left;margin:0 16px 12px 0}
+.detail-title{font-size:25px;margin-top:5px}
+.detail-text{color:#ccc;line-height:1.6}
+.modal button.action{display:block;width:100%;padding:12px;margin-top:10px;border:0;border-radius:7px;background:#9333ea;color:white}
+.provider{display:flex;align-items:center;gap:10px;margin:12px 0}
+.provider img{width:35px;height:35px;object-fit:contain}
+.provider a{color:#d8b4fe}
+.empty{color:#aaa;padding:20px}
+@media(min-width:700px){.hero{min-height:430px}.card{flex-basis:155px}.card img{width:155px;height:225px}}
+
+.search-box {
+  display: flex;
+  gap: 8px;
+  padding: 18px 5%;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  background: #211b2c;
+  color: white;
+  border: 1px solid #49345f;
+  border-radius: 8px;
+  padding: 14px;
+  outline: none;
+}
+
+.search-box input:focus {
+  border-color: #a855f7;
+}
+
+.search-box button {
+  background: #9333ea;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 16px;
+  font-weight: bold;
+}
+
+#seasonArea {
+  clear: both;
+  padding-top: 20px;
+}
+
+#seasonArea h3 {
+  color: #c084fc;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+#seasonArea select {
+  font-size: 15px;
+}
+
+#seasonArea article {
+  border: 1px solid #352743;
+  transition: border-color .2s;
+}
+
+#seasonArea article:hover {
+  border-color: #a855f7;
+}
+
+#seasonArea article h4 {
+  color: white;
+  margin: 0 0 8px;
+}
+
+#seasonArea .detail-text {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* VISUAL PREMIUM CINE FLIX */
+body{background:#080711;color:#fff}
+.topbar{background:#0b0914;border-bottom:1px solid #21182f;backdrop-filter:blur(15px)}
+.logo{font-size:25px;letter-spacing:2px}
+.logo span{color:#b45cff}
+.actions button{transition:.2s}
+.actions button:hover{color:#c084fc;transform:scale(1.12)}
+.hero{min-height:390px;border-radius:0 0 22px 22px;background-position:center}
+.hero h1{font-weight:900;line-height:1.08}
+.primary,.more,.search-box button{background:linear-gradient(110deg,#7625c9,#b34cff);border-radius:9px;box-shadow:0 5px 20px #8b35d544}
+.section h2{font-weight:800;border-left:3px solid #a855f7;padding-left:11px}
+.card{transition:transform .2s}
+.card:active{transform:scale(.96)}
+.card img{border:1px solid #30213f;border-radius:12px}
+.card h3{font-weight:700}
+.bottom-nav{background:#100c1b;border-top:1px solid #30213f;backdrop-filter:blur(15px)}
+.bottom-nav .selected{color:#c084fc}
+.modal-box{background:#151020;border:1px solid #38234d;border-radius:18px}
+.modal button.action{background:linear-gradient(110deg,#7625c9,#a855f7);font-weight:bold}
+.provider{background:#21182d;padding:10px;border-radius:10px}
+
+/* LISTA DE EPISODIOS CINE FLIX */
+.episode-row{
+  display:grid;
+  grid-template-columns:76px minmax(55px,1fr) 32px 32px 32px 32px;
+  align-items:center;
+  gap:7px;
+  background:#151020;
+  border:1px solid #30213f;
+  border-radius:12px;
+  padding:9px;
+  margin:10px 0;
+}
+.episode-thumb{
+  width:76px;
+  height:52px;
+  object-fit:cover;
+  border-radius:7px;
+  background:#292333;
+}
+.episode-name{
+  font-size:13px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.episode-row button{
+  border:0;
+  background:#281b38;
+  color:white;
+  border-radius:8px;
+  min-height:34px;
+  padding:4px;
+  font-size:16px;
+}
+.episode-row button:active,
+.episode-row button.watched{
+  background:#7136a5;
+}
+#seasons h3{
+  margin:18px 0 12px;
+  color:#c084fc;
+}
+
+/* CINE FLIX - TELAS INTERNAS */
+.modal{
+  padding:0;
+  align-items:stretch;
+}
+.modal-box{
+  width:100%;
+  max-width:none;
+  height:100%;
+  max-height:100%;
+  border-radius:0;
+  padding:25px 5% 100px;
+  background:#090812;
+}
+.detail-poster{
+  width:120px;
+  border-radius:12px;
+}
+.detail-title{
+  font-size:28px;
+  font-weight:900;
+}
+
+/* CABECALHO DE DETALHES */
+.detail-header{
+  position:relative;
+  overflow:hidden;
+  padding:35px 18px;
+  border-radius:16px;
+  margin:15px 0 22px;
+  background:#171322;
+  isolation:isolate;
+}
+.detail-header::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--detail-bg) center/cover;
+  filter:blur(18px) brightness(.3);
+  transform:scale(1.15);
+  z-index:-1;
+}
+.detail-header img{
+  width:115px;
+  border-radius:10px;
+  float:left;
+  margin:0 17px 12px 0;
+}
+.detail-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:12px 0;
+}
+.detail-tags span{
+  background:#352044;
+  color:#e9d5ff;
+  padding:6px 9px;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:bold;
+}
+.detail-buttons{
+  display:grid;
+  gap:9px;
+  clear:both;
+  padding-top:15px;
+}
+.detail-buttons button{
+  background:#8b35c9;
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:13px;
+  font-weight:bold;
+}
+
+/* DETALHES - CINE FLIX */
+.detail-extra{
+  clear:both;
+  padding:15px 5px;
+}
+.detail-extra h3{
+  color:#c084fc;
+  font-size:14px;
+  letter-spacing:1px;
+  margin-top:22px;
+}
+.synopsis-short{
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.synopsis-full{
+  display:block;
+  overflow:visible;
+}
+.detail-buttons .action{
+  width:100%;
+}
