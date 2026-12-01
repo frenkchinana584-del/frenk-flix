@@ -118,10 +118,34 @@ async function abrirDetalhes(item){
         id,type,title:titulo(d),poster:d.poster_path
       });
 
-    document.getElementById("openPlayer").onclick=()=>{
-      const params=new URLSearchParams({title:titulo(d),id:String(id),type:type});
-      location.href="player.html?"+params.toString();
-    };
+document.getElementById("openPlayer").onclick=async()=>{
+  if(type==='tv'){
+    alert('Para assistir a uma série, abre primeiro a temporada e escolhe um episódio.');
+    return;
+  }
+
+  try{
+    const resposta=await fetch('/api/fonte/'+type+'/'+id);
+    const dados=await resposta.json();
+
+    if(!dados.fonte){
+      alert('Ainda não existe uma fonte de vídeo autorizada para este conteúdo.');
+      return;
+    }
+
+    const params=new URLSearchParams({
+      src:dados.fonte,
+      title:titulo(d),
+      id:String(id),
+      type:type
+    });
+
+    location.href='player.html?'+params.toString();
+
+  }catch(e){
+    alert('Não foi possível consultar a fonte de vídeo.');
+  }
+};
 
     if(type==='tv') carregarTemporadas(id);
 
@@ -189,30 +213,57 @@ async function carregarEpisodios(id,temporada,box){
       const download = document.createElement('button');
       download.textContent = '⬇️';
       download.title = 'Descarregar quando autorizado';
-      download.onclick = () => alert('O download só estará disponível quando a fonte oficial permitir.');
-
+download.onclick = () => descarregarEpisodio(id, temporada, ep.episode_number, ep.name);
       const servidores = document.createElement('button');
       servidores.textContent = '🔽';
       servidores.title = 'Consultar fontes oficiais';
-      servidores.onclick = async () => {
-        try {
-          const resposta = await fetch('/api/episodio-fonte/' + id + '/' + temporada + '/' + ep.episode_number);
-          const dados = await resposta.json();
-          if (!dados.fonte) {
-            alert('Este episódio ainda não tem uma fonte autorizada registada.');
-            return;
-          }
-          const params = new URLSearchParams({
-            src: dados.fonte,
-            title: ep.name,
-            id: String(id),
-            type: 'tv'
-          });
-          location.href = 'player.html?' + params.toString();
-        } catch (e) {
-          alert('Não foi possível carregar a fonte do episódio.');
-        }
-      };
+servidores.onclick = async () => {
+  try {
+    const endpoint = '/api/episodio-fonte/' +
+      id + '/' + temporada + '/' + ep.episode_number;
+
+    const resposta = await fetch(endpoint);
+    const dados = await resposta.json();
+
+    let fonte = dados.fonte;
+
+    if (!fonte) {
+      fonte = prompt(
+        'Introduz o link directo de um vídeo autorizado para este episódio:'
+      );
+
+      if (!fonte) return;
+
+      if (!/^https?:\/\//i.test(fonte)) {
+        alert('Link inválido.');
+        return;
+      }
+
+      const guardar = await fetch(endpoint, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({url: fonte})
+      });
+
+      if (!guardar.ok) {
+        alert('Não foi possível guardar a fonte.');
+        return;
+      }
+    }
+
+    const params = new URLSearchParams({
+      src: fonte,
+      title: ep.name,
+      id: String(id),
+      type: 'tv'
+    });
+
+    location.href = 'player.html?' + params.toString();
+
+  } catch (e) {
+    alert('Não foi possível carregar a fonte.');
+  }
+};
 
       linha.append(img, nome, visto, cast, download, servidores);
       box.appendChild(linha);
@@ -333,6 +384,49 @@ function cartoesAppend(lista,elemento){
 }
 document.getElementById('searchButton').onclick=()=>{searchTerm=document.getElementById('searchInput').value.trim();pesquisar();};
 document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){searchTerm=e.target.value.trim();pesquisar();}});
+async function descobrirPorAno(){
+  const tipo = document.getElementById('discoverType').value;
+  const ano = document.getElementById('discoverYear').value.trim();
+
+  if(!ano || Number(ano)<1900 || Number(ano)>2100){
+    alert('Introduz um ano válido entre 1900 e 2100.');
+    return;
+  }
+
+  const sec = document.getElementById('resultsSection');
+  const grid = document.getElementById('results');
+  const more = document.getElementById('more');
+
+  sec.hidden = false;
+  grid.innerHTML = '<p class="empty">A procurar conteúdos...</p>';
+  document.getElementById('resultsTitle').textContent =
+    (tipo === 'movie' ? 'FILMES DE ' : 'SÉRIES DE ') + ano;
+
+  more.hidden = true;
+  searchPage = 1;
+
+  try{
+    const d = await api(
+      `/api/descobrir?tipo=${tipo}&ano=${ano}`
+    );
+
+    grid.innerHTML = '';
+
+    const lista = (d.results || []).map(item => ({
+      ...item,
+      media_type: tipo
+    }));
+
+    cartoesAppend(lista, grid);
+
+  }catch(e){
+    grid.innerHTML = '<p class="empty">' + e.message + '</p>';
+  }
+
+  sec.scrollIntoView({behavior:'smooth'});
+}
+
+document.getElementById('discoverButton').onclick = descobrirPorAno;
 function abrirPesquisa(){const campo=document.getElementById('searchInput');campo.focus();campo.scrollIntoView({behavior:'smooth'});}
 async function carregarGeneros(){
   const sec=document.getElementById('resultsSection');
@@ -364,3 +458,28 @@ function inicio(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 carregar();
+async function descarregarEpisodio(id, temporada, episodio, titulo) {
+  try {
+    const resposta = await fetch(
+      `/api/episodio-download/${id}/${temporada}/${episodio}`
+    );
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      alert(dados.erro || 'Download indisponível.');
+      return;
+    }
+
+    const link = document.createElement('a');
+    link.href = dados.url;
+    link.download = `${id}-${temporada}-${episodio}.mp4`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+  } catch (erro) {
+    console.error('Erro no download:', erro);
+    alert('Erro ao contactar o servidor.');
+  }
+}

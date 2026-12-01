@@ -19,11 +19,13 @@ select{background:#211b2c}
 <body>
 <div class="player">
 <h2 id="title">CINE FLIX PLAYER</h2>
+<div id="modoAssistir" hidden style="background:#211b2c;padding:15px;border-radius:12px;margin-bottom:15px"><h3>COMO DESEJA ASSISTIR?</h3><button onclick="escolherPlayer(0)">PLAYER INTERNO</button> <button onclick="escolherPlayer(1)">MX PLAYER</button> <button onclick="escolherPlayer(2)">VLC</button></div>
 <video id="video" controls playsinline></video>
 <div class="controls">
 <button onclick="reproduzir()">REPRODUZIR</button>
 <button onclick="pausar()">PAUSAR</button>
 <button onclick="abrirVLC()">ABRIR NO VLC</button>
+<button onclick="abrirMX()">ABRIR NO MX PLAYER</button>
 <button onclick="telaCheia()">ECRÃ COMPLETO</button>
 <select id="quality" onchange="mudarQualidade()">
 <option value="-1">Qualidade automática</option>
@@ -95,6 +97,13 @@ function carregarFonte(valor){
  video.onerror=()=>informar('Erro ao carregar o vídeo. Verifica o formato e o acesso à fonte.');
 }
 
+function escolherPlayer(opcao){
+ const menu=document.getElementById("modoAssistir");
+ if(opcao===0){menu.hidden=true;reproduzir();}
+ if(opcao===1)abrirMX();
+ if(opcao===2)abrirVLC();
+}
+
 function mudarQualidade(){
  if(hls) hls.currentLevel=Number(quality.value);
 }
@@ -110,6 +119,14 @@ function telaCheia(){
  if(video.requestFullscreen) video.requestFullscreen();
 }
 
+function abrirMX(){
+ const fonte=video.currentSrc||video.src;
+ if(!fonte){informar("Nenhuma fonte disponível para o MX Player.");return;}
+ const u=new URL(fonte);
+ const intent="intent://"+u.host+u.pathname+u.search+"#Intent;scheme="+u.protocol.slice(0,-1)+";type=video/*;package=com.mxtech.videoplayer.ad;end";
+ location.href=intent;
+}
+
 function abrirVLC(){
  const fonte=video.currentSrc||video.src;
  if(!fonte){informar('Nenhuma fonte disponível para o VLC.');return;}
@@ -120,7 +137,14 @@ function abrirVLC(){
  location.href=intent;
 }
 
-if(src) carregarFonte(src);
+
+if(src) {
+  carregarFonte(src);
+  document.getElementById('modoAssistir').hidden = false;
+} else {
+  informar('Nenhuma fonte de vídeo foi recebida.');
+}
+
 
 video.addEventListener('ended',()=>informar('Reprodução terminada.'));
 </script>

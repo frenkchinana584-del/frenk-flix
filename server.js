@@ -2,7 +2,7 @@ require('dotenv').config();
 const fs = require('fs');
 const express = require('express');
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = 3000;
 const API_KEY = process.env.TMDB_API_KEY;
 
 app.use(express.static(__dirname));
@@ -90,11 +90,13 @@ app.get('/api/detalhes/:tipo/:id', async (req, res) => {
 app.get('/api/fontes/:tipo/:id', async (req, res) => {
   try {
     const { tipo, id } = req.params;
+
     if (!['movie', 'tv'].includes(tipo)) {
       return res.status(400).json({ erro: 'Tipo inválido.' });
     }
 
-    const data = await tmdb('/' + tipo + '/' + id + '/watch/providers');
+    const data = await tmdb(`/${tipo}/${id}/watch/providers`);
+
     const grupos = {
       streaming: new Map(),
       aluguer: new Map(),
@@ -102,36 +104,40 @@ app.get('/api/fontes/:tipo/:id', async (req, res) => {
     };
 
     for (const [pais, country] of Object.entries(data.results || {})) {
-      const listas = [
+      const categorias = [
         ['streaming', country.flatrate || []],
         ['aluguer', country.rent || []],
         ['compra', country.buy || []]
       ];
 
-      for (const [categoria, providers] of listas) {
-        for (const provider of providers) {
-          const pid = provider.provider_id;
-          if (!grupos[categoria].has(pid)) {
-            grupos[categoria].set(pid, { ...provider, paises: [] });
+      for (const [categoria, providers] of categorias) {
+        for (const p of providers) {
+          const lista = grupos[categoria];
+
+          if (!lista.has(p.provider_id)) {
+            lista.set(p.provider_id, {
+              provider_id: p.provider_id,
+              provider_name: p.provider_name,
+              logo_path: p.logo_path,
+              paises: []
+            });
           }
-          const item = grupos[categoria].get(pid);
-          if (!item.paises.includes(pais)) item.paises.push(pais);
+
+          const item = lista.get(p.provider_id);
+
+          if (!item.paises.includes(pais)) {
+            item.paises.push(pais);
+          }
         }
       }
     }
 
-    const converter = grupo => [...grupo.values()];
-    const streaming = converter(grupos.streaming);
-    const aluguer = converter(grupos.aluguer);
-    const compra = converter(grupos.compra);
-
     res.json({
-      streaming,
-      aluguer,
-      compra,
-      results: [...streaming, ...aluguer, ...compra],
-      totalPaises: Object.keys(data.results || {}).length
+      streaming: [...grupos.streaming.values()],
+      aluguer: [...grupos.aluguer.values()],
+      compra: [...grupos.compra.values()]
     });
+
   } catch (erro) {
     console.log('ERRO FONTES:', erro.message);
     res.status(500).json({ erro: 'Erro ao consultar plataformas.' });
@@ -177,6 +183,37 @@ app.get("/api/fonte/:tipo/:id",(req,res)=>{const k=req.params.tipo+"/"+req.param
 app.get("/api/episodio-fonte/:id/:temporada/:episodio",(req,res)=>{const k="episode/"+req.params.id+"/"+req.params.temporada+"/"+req.params.episodio;res.json({fonte:fontesVideo.get(k)||null});});
 app.post("/api/episodio-fonte/:id/:temporada/:episodio",(req,res)=>{const k="episode/"+req.params.id+"/"+req.params.temporada+"/"+req.params.episodio;const url=req.body.url;if(typeof url!=="string"||!/^https?:\/\//i.test(url))return res.status(400).json({erro:"URL inválido"});fontesVideo.set(k,url);fs.writeFileSync(arquivoFontes,JSON.stringify(Object.fromEntries(fontesVideo),null,2));res.json({ok:true});});
 app.post("/api/fonte/:tipo/:id",(req,res)=>{const t=req.params.tipo;const id=req.params.id;const url=req.body.url;if(!["movie","tv"].includes(t))return res.status(400).json({erro:"Tipo inválido"});if(typeof url!=="string"||!/^https?:\/\//i.test(url))return res.status(400).json({erro:"URL inválido"});fontesVideo.set(t+"/"+id,url);fs.writeFileSync(arquivoFontes,JSON.stringify(Object.fromEntries(fontesVideo),null,2));res.json({ok:true});});
+
+const pastaDownloads = require('path').join(__dirname, 'downloads');
+fs.mkdirSync(pastaDownloads, { recursive: true });
+
+app.use('/downloads', express.static(pastaDownloads, {
+  setHeaders(res, filePath) {
+    const nome = require('path').basename(filePath);
+    res.setHeader('Content-Disposition', 'attachment; filename="' + nome + '"');
+  }
+}));
+
+
+app.get('/api/episodio-download/:id/:temporada/:episodio', (req, res) => {
+  const { id, temporada, episodio } = req.params;
+
+  if (![id, temporada, episodio].every(v => /^\d+$/.test(v))) {
+    return res.status(400).json({ erro: 'Identificação inválida.' });
+  }
+
+  const nome = `${id}-${temporada}-${episodio}.mp4`;
+  const ficheiro = require('path').join(pastaDownloads, nome);
+
+  if (!fs.existsSync(ficheiro)) {
+    return res.status(404).json({
+      erro: 'Ficheiro de download ainda não disponível.'
+    });
+  }
+
+  res.json({ ok: true, url: '/downloads/' + nome });
+});
+
 app.listen(PORT, '0.0.0.0', () => {
   console.log('CINE FLIX ativo na porta ' + PORT);
 });

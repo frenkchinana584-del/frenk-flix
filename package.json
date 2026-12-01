@@ -9,5 +9,21 @@
   },
   "scripts": {
     "start": "node server.js"
-  }
+  },
+  "name": "frenk-flix",
+  "version": "1.0.0",
+  "description": "",
+  "main": "atualizar-ui.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/frenkchinana584-del/cine-flix-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/frenkchinana584-del/cine-flix-/issues"
+  },
+  "homepage": "https://github.com/frenkchinana584-del/cine-flix-#readme"
 }

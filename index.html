@@ -18,8 +18,19 @@
 </header>
 
 <main>
-<section class="search-box"><input id="searchInput" type="search" placeholder="Pesquisar filmes, séries, animes..."><button id="searchButton">PESQUISAR</button></section>
-  <section class="hero" id="hero">
+<section class="search-box">
+  <input id="searchInput" type="search" placeholder="Pesquisar filmes, séries, animes...">
+  <button id="searchButton">PESQUISAR</button>
+
+  <select id="discoverType">
+    <option value="movie">FILMES</option>
+    <option value="tv">SÉRIES</option>
+  </select>
+
+  <input id="discoverYear" type="number" placeholder="Ano (ex: 2018)" min="1900" max="2100">
+
+  <button id="discoverButton">PESQUISAR POR ANO</button>
+</section>  <section class="hero" id="hero">
     <div class="hero-content">
       <span class="tag">DESCUBRA O SEU PRÓXIMO FILME</span>
       <h1>O teu mundo de entretenimento.</h1>
